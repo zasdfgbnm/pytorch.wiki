@@ -6,7 +6,6 @@ Let's say we are doing a `t.gather(dim, index)`, the following will happen:
 
 The broadcasting of `scatter` works a bit more complicated than `gather`, as described below:
 Let's say we are doing a `t.scatter_(dim, index, src)`, the following will happen:
-1. `t` and `index` will be expanded according to the broadcasting rule of `gather`.
-2. If the shape of `t` needs changes, fail with a runtime error. One exception to this is when `t` is a scalar, `dim==0` and `index` has shape `[1]`; in this case, `t` will have its shape unchanged, but behave like a tensor of shape `[1]` when computing scatter.
-3. `t` and `src` will be then expanded according to the broadcasting rule of `gather`
-4. Similar to step 2, if the shape of `t` needs changes, fail with a runtime error. The same exception holds here.
+1. Prepend 1s to the shape of `index` and/or `src` whichever have a smaller `.dim()` than `t`, to make them same dimensions. There is one exception here: if `t` is a Scalar, it's shape will be kept unchanged, but behave as if it was a tensor of shape `[1]`. 
+2. For all dimensions except the one specified by `dim`, expand according to the standard rule of broadcasting. The shape of `t` is not allowed to expand, which means, if the standard broadcasting rule require `t` to be expanded, the operator will raise a runtime error.
+3. The dimension specified by `dim` .
